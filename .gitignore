@@ -1,0 +1,5 @@
+/.venv/
+/.deps/
+/data/
+/artifacts/
+__pycache__/
