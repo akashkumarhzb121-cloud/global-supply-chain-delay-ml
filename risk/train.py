@@ -18,6 +18,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from risk.data import CATEGORIES, DATE, FEATURES, ID, NUMERIC, TARGET, add_workload, read_orders
+from risk.reconcile import reconcile
 from risk.scoring import calibrator_input, probability, score_orders
 
 
@@ -44,8 +45,9 @@ def evaluate(y, scores, threshold):
     }
 
 
-def train(source, output):
-    orders = read_orders(source, labeled=True)
+def train(source, output, max_alert_rate, reference_path=None):
+    orders = (reconcile(source, reference_path) if reference_path
+              else read_orders(source, labeled=True))
     days = orders[DATE].dt.normalize()
     unique_days = days.drop_duplicates().tolist()
     if len(unique_days) < 10:
@@ -82,7 +84,11 @@ def train(source, output):
         bundle = {"model": model, "calibrator": calibrator, "workload": workload}
         bundles[name] = bundle
         scores = probability(bundle, inputs["validation"])
-        threshold = max(np.arange(0.05, 1.0, 0.025),
+        capacity_cut = np.quantile(scores, 1 - max_alert_rate)
+        allowed = np.unique(np.r_[1.0, np.nextafter(capacity_cut, 1.0),
+                                  np.arange(0.05, 1.0, 0.005)])
+        allowed = [cut for cut in allowed if (scores >= cut).mean() <= max_alert_rate]
+        threshold = max(reversed(allowed),
                         key=lambda cut: f1_score(validation[TARGET], scores >= cut, zero_division=0))
         leaderboard[name] = {"threshold": float(threshold),
                              "validation": evaluate(validation[TARGET], scores, threshold)}
@@ -106,7 +112,12 @@ def train(source, output):
     training_regions = training_regions.sort_values("size", ascending=False).head(8)
     with Path(source).open("rb") as stream:
         fingerprint = hashlib.file_digest(stream, "sha256").hexdigest()
+    reference_hash = None
+    if reference_path:
+        with Path(reference_path).open("rb") as stream:
+            reference_hash = hashlib.file_digest(stream, "sha256").hexdigest()
     summary = {
+        "reference_sha256": reference_hash,
         "source_sha256": fingerprint, "orders": len(orders), **orders.attrs,
         "missing_predictors": {column: int(orders[column].isna().sum())
                                for column in orders.columns if orders[column].isna().any()},
@@ -114,7 +125,7 @@ def train(source, output):
                               "from": str(frame[DATE].min().date()),
                               "through": str(frame[DATE].max().date())}
                        for name, frame in blocks.items()},
-        "winner": winner, "low": low, "high": high, "models": leaderboard,
+        "winner": winner, "low": low, "high": high, "max_validation_alert_rate": max_alert_rate, "models": leaderboard,
         "importance": dict(sorted(zip(FEATURES, importance.importances_mean),
                                   key=lambda row: row[1], reverse=True)),
         "training_modes": training_eda.to_dict(orient="index"),
@@ -133,5 +144,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", default="data/DataCoSupplyChainDataset.csv")
     parser.add_argument("--output", default="artifacts")
+    parser.add_argument("--reference", help="DataCo reference for restoring missing order keys.")
+    parser.add_argument("--max-alert-rate", type=float, default=0.30,
+                        help="Maximum share of validation orders flagged high risk.")
     args = parser.parse_args()
-    train(args.data, args.output)
+    if not 0 < args.max_alert_rate <= 1:
+        parser.error("--max-alert-rate must be greater than 0 and at most 1.")
+    train(args.data, args.output, args.max_alert_rate, args.reference)
