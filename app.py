@@ -83,7 +83,7 @@ with overview:
     counts = filtered["risk"].value_counts().reindex(list(RISK_COLORS), fill_value=0)
     distribution = counts.rename_axis("Risk").reset_index(name="Orders")
     st.plotly_chart(px.bar(distribution, x="Risk", y="Orders", color="Risk",
-                           color_discrete_map=RISK_COLORS), use_container_width=True)
+                           color_discrete_map=RISK_COLORS), width="stretch")
 
 with detail:
     st.caption("Enter an order ID from the action queue or the input file.")
@@ -111,13 +111,13 @@ with regional:
                           hovertemplate="%{y} · %{x}<br>Mean risk %{z:.1%}<br>Orders %{customdata:,.0f}<extra></extra>")
     heatmap.update_coloraxes(colorbar_tickformat=".0%")
     heatmap.update_layout(height=max(430, 24 * len(means)))
-    st.plotly_chart(heatmap, use_container_width=True)
+    st.plotly_chart(heatmap, width="stretch")
     modes = filtered.groupby("Shipping Mode")["probability"].agg(
         orders="size", mean_predicted_probability="mean").reset_index()
     chart = px.bar(modes, x="Shipping Mode", y="mean_predicted_probability", hover_data=["orders"],
                    labels={"mean_predicted_probability": "Mean predicted probability"})
     chart.update_yaxes(tickformat=".0%", range=[0, 1])
-    st.plotly_chart(chart, use_container_width=True)
+    st.plotly_chart(chart, width="stretch")
 
 with actions:
     if queue.empty:

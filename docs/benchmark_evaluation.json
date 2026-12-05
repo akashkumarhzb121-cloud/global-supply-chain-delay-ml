@@ -1,0 +1,232 @@
+{
+  "reference_sha256": "994b3c8d24049cc46bf20e8161fedece9a9b95376cc0dc929921d76cf6b9bc0d",
+  "source_sha256": "f0eb8308bbf8b80df166cc3828b1efb12956ac08be0e99f71c8ddf811664f685",
+  "orders": 62897,
+  "input_lines": 180519,
+  "excluded_orders": 2855,
+  "missing_predictors": {},
+  "partitions": {
+    "train": {
+      "orders": 36957,
+      "late_rate": 0.5735855183050572,
+      "from": "2015-01-01",
+      "through": "2016-11-06"
+    },
+    "calibration": {
+      "orders": 9266,
+      "late_rate": 0.568206345780272,
+      "from": "2016-11-07",
+      "through": "2017-04-24"
+    },
+    "validation": {
+      "orders": 6065,
+      "late_rate": 0.5713107996702391,
+      "from": "2017-04-25",
+      "through": "2017-08-14"
+    },
+    "test": {
+      "orders": 10609,
+      "late_rate": 0.5768686963898577,
+      "from": "2017-08-15",
+      "through": "2018-01-31"
+    }
+  },
+  "winner": "Random forest",
+  "low": 0.38999999999999985,
+  "high": 0.7799999999999997,
+  "max_validation_alert_rate": 0.3,
+  "models": {
+    "Logistic regression": {
+      "threshold": 0.7949999999999997,
+      "validation": {
+        "roc_auc": 0.7430698745698747,
+        "pr_auc": 0.8344152463915818,
+        "brier": 0.1889625021049365,
+        "precision": 0.8985024958402662,
+        "recall": 0.4675324675324675,
+        "f1": 0.6150341685649203,
+        "alert_rate": 0.29727947238252267,
+        "confusion_matrix": [
+          [
+            2417,
+            183
+          ],
+          [
+            1845,
+            1620
+          ]
+        ]
+      },
+      "test": {
+        "roc_auc": 0.7466959357441647,
+        "pr_auc": 0.8382619633065427,
+        "brier": 0.18804353514653202,
+        "precision": 0.9001244555071561,
+        "recall": 0.4727124183006536,
+        "f1": 0.6198842939790015,
+        "alert_rate": 0.3029503251955887,
+        "confusion_matrix": [
+          [
+            4168,
+            321
+          ],
+          [
+            3227,
+            2893
+          ]
+        ]
+      }
+    },
+    "Random forest": {
+      "threshold": 0.7799999999999997,
+      "validation": {
+        "roc_auc": 0.7437441447441447,
+        "pr_auc": 0.8345247504769313,
+        "brier": 0.18944447728074598,
+        "precision": 0.8977460142935679,
+        "recall": 0.4712842712842713,
+        "f1": 0.6180923542770629,
+        "alert_rate": 0.29991755976916734,
+        "confusion_matrix": [
+          [
+            2414,
+            186
+          ],
+          [
+            1832,
+            1633
+          ]
+        ]
+      },
+      "test": {
+        "roc_auc": 0.7383867354768445,
+        "pr_auc": 0.8348495722245142,
+        "brier": 0.18989962477800296,
+        "precision": 0.904010104199558,
+        "recall": 0.4678104575163399,
+        "f1": 0.6165607838914612,
+        "alert_rate": 0.29852012442266,
+        "confusion_matrix": [
+          [
+            4185,
+            304
+          ],
+          [
+            3257,
+            2863
+          ]
+        ]
+      }
+    },
+    "Gradient boosting": {
+      "threshold": 0.7599999999999997,
+      "validation": {
+        "roc_auc": 0.7406353646353647,
+        "pr_auc": 0.8344218512920358,
+        "brier": 0.1893713576516658,
+        "precision": 0.8986149584487535,
+        "recall": 0.4681096681096681,
+        "f1": 0.6155597722960152,
+        "alert_rate": 0.29760923330585326,
+        "confusion_matrix": [
+          [
+            2417,
+            183
+          ],
+          [
+            1843,
+            1622
+          ]
+        ]
+      },
+      "test": {
+        "roc_auc": 0.7346775778700877,
+        "pr_auc": 0.8316559181540325,
+        "brier": 0.19358881351660254,
+        "precision": 0.8927191679049035,
+        "recall": 0.49084967320261436,
+        "f1": 0.6334211913547707,
+        "alert_rate": 0.31718352342350836,
+        "confusion_matrix": [
+          [
+            4128,
+            361
+          ],
+          [
+            3116,
+            3004
+          ]
+        ]
+      }
+    }
+  },
+  "importance": {
+    "Shipping Mode": 0.08875668142350304,
+    "scheduled_days": 0.010045962747416926,
+    "Order Region": 0.007478023595377442,
+    "expedited": 0.003340711751524922,
+    "weekday": 0.003306672476036332,
+    "quantity": 0.0030637779316568803,
+    "month": 0.002961092783932945,
+    "Market": 0.002096333094734254,
+    "complexity": 0.0007882523652433249,
+    "line_count": 0.0005744532968173233,
+    "category_count": -0.0005776951325781321,
+    "regional_workload": -0.0009265977063364073,
+    "order_value": -0.0013394454904768205,
+    "Customer Segment": -0.0020659408844765637,
+    "shipping_pressure": -0.0025844725144197334
+  },
+  "training_modes": {
+    "First Class": {
+      "size": 5648,
+      "mean": 1.0
+    },
+    "Same Day": {
+      "size": 1999,
+      "mean": 0.4622311155577789
+    },
+    "Second Class": {
+      "size": 7225,
+      "mean": 0.7995847750865052
+    },
+    "Standard Class": {
+      "size": 22085,
+      "mean": 0.4006791940230926
+    }
+  },
+  "training_regions": {
+    "Western Europe": {
+      "size": 4637,
+      "mean": 0.588527064912659
+    },
+    "Central America": {
+      "size": 4463,
+      "mean": 0.5736051982971095
+    },
+    "Oceania": {
+      "size": 2808,
+      "mean": 0.5662393162393162
+    },
+    "West of USA": {
+      "size": 2536,
+      "mean": 0.5721608832807571
+    },
+    "Southeast Asia": {
+      "size": 2500,
+      "mean": 0.5792
+    },
+    "South America": {
+      "size": 2389,
+      "mean": 0.5705316031812474
+    },
+    "East of USA": {
+      "size": 2219,
+      "mean": 0.5750337990085624
+    },
+    "South Asia": {
+      "size": 1910,
+      "mean": 0.5837696335078534
+    }
+  }
+}
